@@ -41,7 +41,8 @@ jobs:
           echo "### Site not published" >> "$GITHUB_STEP_SUMMARY"
           echo "$msg" >> "$GITHUB_STEP_SUMMARY"
 
-  # No build step: collect the files the pages need, check them, and package them.
+  # No build step: collect the files the pages need, add the data of the journal
+  # explorer, check them, and package them.
   build:
     runs-on: ubuntu-latest
     steps:
@@ -60,6 +61,21 @@ jobs:
             ./ _site/
           echo "### Published files" >> "$GITHUB_STEP_SUMMARY"
           (cd _site && find . -type f | sort | sed 's/^\.\//- /') >> "$GITHUB_STEP_SUMMARY"
+
+      # The data is not in the repo but in a release. Without it nothing is
+      # published, and the site stays as it was.
+      - name: Add the data of the journal explorer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download journal-data --repo "$GITHUB_REPOSITORY" --pattern journal-data.tar.gz --dir "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP/journal-data.tar.gz" -C _site/journal-explorer
+          cd _site/journal-explorer/data
+          test -s vectors.bin
+          journals=$(jq '.journals | length' journals.json)
+          details=$(find details -name '*.json' | wc -l)
+          echo "Journal explorer: $journals journals" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$journals" -gt 0 && test "$journals" -eq "$details"
 
       - name: Check links and assets
         run: python3 scripts/check_site.py _site

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Journal explorer · MIProSoft tools</title>
+  <link rel="icon" type="image/png" href="../assets/logo.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../assets/site.js"></script>
+</head>
+<body>
+  <header data-site-header="compact"></header>
+
+  <main class="container page">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Tools</a> <span aria-hidden="true">›</span></nav>
+    <h1>Journal explorer</h1>
+
+    <section class="banner" id="jcrBanner" aria-labelledby="jcrBannerTitle" hidden>
+      <div>
+        <h2 id="jcrBannerTitle">Impact factors and quartiles are not loaded</h2>
+        <p>To get richer insights, load a JCR data file</p>
+        <p id="jcrError" class="error" role="alert"></p>
+      </div>
+      <div class="banner-actions">
+        <button type="button" class="button" id="jcrLoad">Load JCR file…</button>
+        <button type="button" class="link" id="jcrDismiss">Continue without it</button>
+      </div>
+    </section>
+
+    <div class="layout">
+      <div class="side">
+        <form id="paperForm" class="box">
+          <h2>Match a paper</h2>
+          <label>Abstract <textarea id="abstract" rows="7" placeholder="Paste the abstract"></textarea></label>
+          <label>Title (optional) <input type="text" id="title" autocomplete="off"></label>
+          <label class="drop" id="drop">
+            <input type="file" id="fileInput" accept=".pdf,application/pdf">
+            <span>or <strong>take them from a PDF</strong></span>
+          </label>
+          <p id="fileStatus" class="hint" role="status"></p>
+          <p class="hint">The tool only supports papers written in English</p>
+          <div class="buttons">
+            <button type="submit" class="button" id="matchBtn">Find journals</button>
+            <button type="button" class="button secondary" id="clearPaper" hidden>Clear paper</button>
+          </div>
+          <p id="matchStatus" class="hint" role="status"></p>
+          <progress id="modelProgress" max="1" value="0" aria-label="Download of the language model" hidden></progress>
+        </form>
+
+        <section class="box">
+          <h2>Filters</h2>
+          <label>Topic
+            <input type="text" id="topicInput" list="topicNames" placeholder="e.g. Software Testing" autocomplete="off">
+          </label>
+          <datalist id="topicNames"></datalist>
+          <ul id="topics" class="chips"></ul>
+          <label>Area <select id="area"><option value="">Any</option></select></label>
+          <label>Publisher <select id="publisher"><option value="">Any</option></select></label>
+          <label>Access
+            <select id="access">
+              <option value="any">Any</option>
+              <option value="open">Open access</option>
+              <option value="subscription">Subscription</option>
+            </select>
+          </label>
+          <div class="jcr-only" hidden>
+            <div id="indexes" class="multi">
+              <span id="indexesLabel">Web of Science index</span>
+              <details>
+                <summary aria-labelledby="indexesLabel indexesChosen"><span id="indexesChosen">Any</span></summary>
+                <div id="indexOptions" class="options" role="group" aria-labelledby="indexesLabel"></div>
+              </details>
+            </div>
+            <label>JCR category
+              <select id="category"><option value="">Any</option></select>
+            </label>
+            <label>Quartile
+              <select id="quartile">
+                <option value="4">Any</option>
+                <option value="1">Q1</option>
+                <option value="2">Q1 or Q2</option>
+                <option value="3">Q1 to Q3</option>
+              </select>
+            </label>
+          </div>
+          <label>Ignored journals
+            <input type="text" id="excludeInput" list="journalNames" placeholder="Journal name" autocomplete="off">
+          </label>
+          <datalist id="journalNames"></datalist>
+          <ul id="excluded" class="chips"></ul>
+          <button type="button" id="resetBtn" class="link">Clear all filters</button>
+        </section>
+
+        <section class="box">
+          <h2>Impact factors</h2>
+          <p class="hint" id="jcrStatus"></p>
+          <label class="file-link"><input type="file" id="jcrInput" accept=".json,application/json"><span class="button secondary">Load JCR file…</span></label>
+          <button type="button" id="jcrRemove" class="link" hidden>Remove from this browser</button>
+        </section>
+      </div>
+
+      <section class="results">
+        <div class="results-head">
+          <input type="search" id="search" placeholder="Search by name, topic, publisher or ISSN" aria-label="Search journals">
+          <label id="closestLabel" hidden>Show
+            <select id="closest">
+              <option value="30">30 closest</option>
+              <option value="100">100 closest</option>
+              <option value="0">All</option>
+            </select>
+          </label>
+          <label>Sort by
+            <select id="sort">
+              <option value="fit" data-needs="paper">Fit with the paper</option>
+              <option value="topic" data-needs="topic">Weight of the topic</option>
+              <option value="citedness">Citations per article</option>
+              <option value="rank" data-needs="jcr">JCR ranking</option>
+              <option value="jif" data-needs="jcr">Impact factor</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
+        </div>
+        <p id="status" class="count" role="status">Loading the journals…</p>
+        <ol id="list"></ol>
+        <button type="button" id="moreBtn" class="button secondary" hidden>Show more</button>
+        <p class="hint" id="datasetNote"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer data-site-footer></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

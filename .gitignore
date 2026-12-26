@@ -1,1 +1,9 @@
 .DS_Store
+node_modules/
+.env
+
+# Journal explorer: open data (kept in the release journal-data), downloads, and JCR
+# metrics (licensed data, not to be published)
+journal-explorer/data/
+journal-explorer/scripts/.cache/
+journal-explorer/private/

@@ -1,0 +1,21 @@
+{
+  "name": "journal-explorer-scripts",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "clarivate": "node fetch-clarivate.mjs",
+    "openalex": "node fetch-openalex.mjs",
+    "build": "node build.mjs",
+    "pack": "COPYFILE_DISABLE=1 tar -czf .cache/journal-data.tar.gz -C .. data",
+    "upload": "npm run pack && gh release upload journal-data .cache/journal-data.tar.gz --clobber",
+    "download": "mkdir -p .cache && gh release download journal-data --pattern journal-data.tar.gz --dir .cache --clobber && tar -xzf .cache/journal-data.tar.gz -C ..",
+    "evaluate": "node evaluate.mjs",
+    "update": "node fetch-clarivate.mjs && node fetch-openalex.mjs && node build.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  }
+}

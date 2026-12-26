@@ -1,0 +1,25 @@
+{
+  "jcrCategories": {
+    "EW": "Computer Science, Software Engineering",
+    "ET": "Computer Science, Information Systems",
+    "EV": "Computer Science, Interdisciplinary Applications",
+    "EP": "Computer Science, Artificial Intelligence",
+    "EX": "Computer Science, Theory & Methods",
+    "ES": "Computer Science, Hardware & Architecture",
+    "ER": "Computer Science, Cybernetics",
+    "HB": "Education, Scientific Disciplines",
+    "PE": "Operations Research & Management Science",
+    "IJ": "Engineering, Industrial",
+    "SR": "Remote Sensing",
+    "RO": "Multidisciplinary Sciences",
+    "PC": "Management",
+    "IF": "Engineering, Multidisciplinary",
+    "SI": "Oceanography"
+  },
+  "papersPerJournal": 50,
+  "papersFromYears": 3,
+  "themesPerJournal": 8,
+  "minPapers": 10,
+  "exclude": [],
+  "jcrYears": 10
+}

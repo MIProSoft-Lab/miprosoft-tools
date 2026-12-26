@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Journal · MIProSoft tools</title>
+  <link rel="icon" type="image/png" href="../assets/logo.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../assets/site.js"></script>
+</head>
+<body>
+  <header data-site-header="compact"></header>
+
+  <main class="container page">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Tools</a> <span aria-hidden="true">›</span> <a href="./">Journal explorer</a> <span aria-hidden="true">›</span></nav>
+    <div id="head"><p class="count" role="status">Loading the journal…</p></div>
+
+    <section class="banner" id="jcrBanner" aria-labelledby="jcrBannerTitle" hidden>
+      <div>
+        <h2 id="jcrBannerTitle">Impact factors are not loaded</h2>
+        <p>To get richer insights, load a JCR data file</p>
+        <p id="jcrError" class="error" role="alert"></p>
+      </div>
+      <div class="banner-actions">
+        <button type="button" class="button" id="jcrLoad">Load JCR file…</button>
+        <button type="button" class="link" id="jcrDismiss">Continue without it</button>
+      </div>
+    </section>
+    <input type="file" id="jcrInput" accept=".json,application/json" hidden>
+
+    <div id="body"></div>
+  </main>
+
+  <footer data-site-footer></footer>
+  <script type="module" src="journal.js"></script>
+</body>
+</html>

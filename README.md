@@ -7,13 +7,14 @@ feel (see below), which follows the [group website](https://github.com/MIProSoft
 | Tool | Folder | Description |
 | --- | --- | --- |
 | Banner editor | [`banner-editor/`](banner-editor/) | Banners and social media images for courses, events, news…: background photo + gradient + logo + text. |
+| Journal explorer | [`journal-explorer/`](journal-explorer/) | Browse journals by topic and ranking, and find the ones that fit a paper best from its abstract. |
 
 ## Running locally
 
 Any static server works, for example:
 
 ```sh
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1   # only this computer: the folder can hold .env
 # open http://localhost:8000/
 ```
 
@@ -120,3 +121,73 @@ The logos in `banner-editor/assets/logos/` are generated from the originals in `
 ```sh
 python3 banner-editor/scripts/convert_logos.py   # requires pdftocairo (brew install poppler)
 ```
+
+## Journal explorer
+
+A list of journals to search, filter and sort: by topic, research area, publisher, access, citations, JCR
+category, quartile and impact factor. Paste the abstract of a paper (or take it from its PDF) and the list also says
+how well each journal fits it. There is no server and no paid service: a small language model (`bge-small-en-v1.5`,
+about 34 MB, downloaded once from Hugging Face) runs in the browser and turns the paper into a vector, so an
+unpublished manuscript never leaves the computer.
+
+- **Browsing**: click a topic on any journal to see the others that publish on it; with several topics, only journals
+  with all of them are listed. Topics are the 12 each journal has published most, and areas their broader fields, both
+  from OpenAlex. "JCR ranking" sorts by the position in the chosen category, or in the journal's best one.
+- **Web of Science indexes**: with the JCR file loaded, every journal carries its indexes (SCIE, SSCI, AHCI or ESCI), and
+  the filter lists those in any of the ones ticked, which the browser remembers. Journals in the emerging index (ESCI)
+  have an impact factor and quartiles too, but do not count for accreditations.
+- **How it ranks**: each journal is described by up to 50 of its articles from the last three years, grouped into
+  up to 8 themes. The fit is half how close the paper is to the average of the journal, and half how close it is to
+  the journal's nearest theme. "Fit" is relative: 100 is the closest journal for that paper, 0 an average one. The
+  formula is in `journal-explorer/match.js`.
+- **How well it works**: with 1,677 journals and 5,000 articles set aside, the journal where the article was really
+  published came first 19% of the time, in the top 10 51% and in the top 20 62% (by chance, top 10 would be 0.6%).
+  For software engineering journals, top 10 was also 51%. So use it for a shortlist, not as a verdict.
+- **Page of each journal** (`journal.html?id=…`): documents, open access and citations by year, topics,
+  keywords, most cited articles, the countries and institutions that publish in it, other rankings and similar
+  journals, from OpenAlex. With the JCR file loaded, also the evolution of its impact factor and of its position in each
+  category over ten years, the 5-year and self-citation-free impact factors, JCI, and a warning if Clarivate has
+  suppressed it, put it on hold or removed it.
+- **With a paper**, the list shows the 30 closest journals that pass the filters, which can then be sorted by any other
+  criterion. Journals can be ignored, e.g. the one that has just rejected the paper.
+- **Impact factors** are licensed Clarivate data and this repository is public, so they are not in it. The build
+  writes them to `journal-explorer/private/jcr-metrics.json`, which git ignores: share that file within the group, and
+  each member loads it once with "Load JCR file…". It is kept in that browser only.
+
+### Updating the dataset
+
+Needs Node 20.12 or later. Once a year is enough, in June or July, when Clarivate publishes the new JCR.
+
+```sh
+# .env at the root of the repo (ignored by git):
+#   CLARIVATE_API_KEY=…   Web of Science Journals API
+#   OPENALEX_API_KEY=…    free: https://openalex.org/settings/api
+cd journal-explorer/scripts
+npm ci
+npm run clarivate -- --refresh   # journals of the JCR categories in config.json, and their indicators
+npm run openalex -- --refresh    # recent articles, topics, activity and open metrics
+npm run build                    # writes data/ and private/
+npm run evaluate                 # optional: how often it finds the real journal of known papers
+```
+
+`journal-explorer/data/` is not in the repo: it is a file of the release
+[`journal-data`](https://github.com/MIProSoft-Lab/miprosoft-tools/releases/tag/journal-data), which the deploy workflow
+adds to the site. With the [GitHub CLI](https://cli.github.com), from `journal-explorer/scripts`:
+
+```sh
+npm run upload                   # replaces the data of the release with that of this computer
+gh workflow run deploy.yml       # publishes the site with it: a new release file does not do it by itself
+npm run download                 # in a new clone: gets the data, needed to open the explorer locally
+```
+
+Changes in the code that need new data: upload the data before merging them.
+
+Everything downloaded is kept in `scripts/.cache/`. The first complete download takes about half an hour for each source, and can be
+interrupted: run it again **without** `--refresh` to continue. It needs an OpenAlex key, as it makes about 9,000
+requests and only about 1,000 a day are free without one.
+
+`scripts/config.json` holds the JCR categories (the first ones are downloaded first), the number of articles and
+themes, the years of JCR history, and ISSNs to `exclude`.
+
+Publishers block automated visits to their aims and scope pages, so what describes a journal is what it publishes: its
+recent articles, for the ranking, and its 12 most frequent topics in OpenAlex, shown on its card.
